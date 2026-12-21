@@ -8,9 +8,9 @@ import { todayKey } from '../utils/format.js';
 
 function greeting() {
   const h = new Date().getHours();
-  if (h < 12) return 'Bom dia';
-  if (h < 18) return 'Boa tarde';
-  return 'Boa noite';
+  if (h < 12) return 'Bom dia, princesa!';
+  if (h < 18) return 'Boa tarde, meu amor!';
+  return 'Boa noite, vida!';
 }
 
 /** Tela inicial: treino sugerido, estatísticas e a divisão completa. */
@@ -36,8 +36,8 @@ export async function homeView(app) {
 
     app.innerHTML = `
       <section class="view-header">
-        <h1>${greeting()}! 💪</h1>
-        <p class="muted">Bora pra mais um treino?</p>
+        <h1>${greeting()}! 🏋️</h1>
+        <p class="muted">Bora ficar bunduda?🍑</p>
       </section>
 
       ${suggested ? `
