@@ -1,0 +1,5 @@
+node_modules/
+*.log
+.DS_Store
+# dados da versão local antiga (se você copiar para cá para migrar)
+legado/

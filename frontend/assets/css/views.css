@@ -1,0 +1,25 @@
+.view-header { margin: 6px 0 14px; }
+.view-header h1 { font-size: 1.5rem; }
+.back-link { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.sticky-finish {
+  position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+  margin-top: 16px; z-index: 5;
+}
+.history-item { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.history-item .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--wc, var(--primary)); }
+.history-link { display: block; min-width: 0; }
+.history-chevron { color: var(--muted); font-size: 1.3rem; }
+.manage-exercise { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.manage-exercise:last-child { border-bottom: none; }
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.summary-grid div { background: var(--surface-2); border-radius: 12px; padding: 8px; text-align: center; }
+.summary-grid strong { display: block; font-size: 1.1rem; }
+.login-card { max-width: 420px; margin: 20px auto 0; }
+
+/* Biblioteca */
+.library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.library-item { padding: 10px; display: grid; gap: 8px; align-content: start; }
+.library-item strong { font-size: .92rem; overflow-wrap: anywhere; }
+.library-item .row { flex-wrap: wrap; }
+.media-select-preview { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: .85em; }

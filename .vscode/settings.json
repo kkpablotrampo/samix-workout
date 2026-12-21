@@ -1,0 +1,8 @@
+{
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  "explorer.compactFolders": false,
+  "files.exclude": { "**/node_modules": true },
+  "javascript.preferences.importModuleSpecifierEnding": "js"
+}

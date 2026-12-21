@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Samix Workout - servidor local (teste)",
+      "program": "${workspaceFolder}/tools/serve.mjs",
+      "console": "integratedTerminal"
+    }
+  ]
+}

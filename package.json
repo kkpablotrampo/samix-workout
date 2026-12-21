@@ -1,0 +1,13 @@
+{
+  "name": "samix-workout",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Samix Workout - app de treino (PWA) com Supabase",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build:sw": "node tools/build-sw.mjs",
+    "migrate": "node tools/migrate-to-supabase.mjs"
+  }
+}
