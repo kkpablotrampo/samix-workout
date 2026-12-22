@@ -60,7 +60,7 @@ export async function loginView(app) {
     try {
       const fd = new FormData(form);
       const user = await authService.login(fd.get('email'), fd.get('password'));
-      toast(`Bem-vindo, ${user.name}!`, 'success');
+      toast(`Seja bem-vindo, Senhor!`, 'success');
       const next = sessionStorage.getItem(NEXT_KEY) || '/manage';
       sessionStorage.removeItem(NEXT_KEY);
       window.location.hash = `#${next}`;
