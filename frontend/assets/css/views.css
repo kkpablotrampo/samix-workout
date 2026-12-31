@@ -15,7 +15,6 @@
 .summary-grid div { background: var(--surface-2); border-radius: 12px; padding: 8px; text-align: center; }
 .summary-grid strong { display: block; font-size: 1.1rem; }
 .login-card { max-width: 420px; margin: 20px auto 0; }
-
 /* Biblioteca */
 .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .library-item { padding: 10px; display: grid; gap: 8px; align-content: start; }
@@ -23,3 +22,41 @@
 .library-item .row { flex-wrap: wrap; }
 .media-select-preview { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
 code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: .85em; }
+/* Histórico: meses passados */
+.btn-reset { background: none; border: none; padding: 0; font: inherit; cursor: pointer; }
+.months-btn { flex-shrink: 0; white-space: nowrap; color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.months-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--gradient); color: var(--primary-contrast, #fff); font-size: .72rem; font-weight: 800; }
+.month-folder { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: transform .1s; }
+.month-folder:active { transform: scale(.98); }
+.month-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; background: color-mix(in srgb, var(--primary) 14%, var(--surface-2)); }
+.month-info { display: grid; gap: 4px; min-width: 0; }
+.month-info .muted { font-size: .85rem; }
+.month-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+/* Histórico: comparação entre meses */
+.compare-card { padding: 14px; }
+.compare-title { font-weight: 700; font-size: .95rem; }
+.compare-card .summary-grid { margin-top: 10px; }
+.compare-card .summary-grid strong { display: flex; justify-content: center; align-items: baseline; gap: 4px; }
+.compare-card .summary-grid strong span { font-size: .72rem; }
+.compare-table { margin-top: 12px; }
+.compare-table th:not(:first-child), .compare-table td:not(:first-child) { text-align: center; }
+.delta-eq { color: var(--muted); font-weight: 700; font-size: .78rem; }
+.month-folder .delta-up, .month-folder .delta-down, .month-folder .delta-eq { font-size: .78rem; }
+a.month-folder { text-decoration: none; }
+/* Modo teste (debug) */
+.debug-banner {
+  position: sticky; top: calc(57px + env(safe-area-inset-top)); z-index: 9; display: block;
+  padding: 6px 12px; text-align: center; font-size: .78rem; font-weight: 700; color: #1f1300;
+  background: repeating-linear-gradient(135deg, #facc15 0 14px, #fbbf24 14px 28px);
+  border-bottom: 1px solid #d97706;
+}
+.debug-card.on { border-color: #f59e0b; box-shadow: 0 0 0 2px color-mix(in srgb, #f59e0b 35%, transparent); }
+.debug-warn { font-size: .82rem; padding: 8px 10px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warning, #f59e0b) 14%, var(--surface)); }
+.debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.debug-segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.debug-segment button { min-height: 38px; border: none; border-radius: 999px; background: transparent; font-weight: 600; color: var(--muted); cursor: pointer; }
+.debug-segment button.active { background: var(--gradient); color: var(--primary-contrast, #fff); }
+.debug-checks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.debug-checks li { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: .88rem; }
+.debug-checks li.fail { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+.debug-checks li .muted { font-size: .78rem; }

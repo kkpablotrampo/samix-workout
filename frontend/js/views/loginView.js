@@ -1,12 +1,13 @@
 import { authService } from '../services/auth.service.js';
 import { backupService } from '../services/backup.service.js';
 import { authStore } from '../state/authStore.js';
+import { debugStore } from '../state/debugStore.js';
 import { toast } from '../components/toast.js';
 import { esc } from '../utils/dom.js';
 
 export const NEXT_KEY = 'samix:next';
 
-/** Login da área administrativa (Divisão, Biblioteca, edição e backup). */
+/** Login da área administrativa (Divisão, Biblioteca, edição, backup e modo teste). */
 export async function loginView(app) {
   if (authStore.isAdmin()) {
     app.innerHTML = `
@@ -15,14 +16,17 @@ export async function loginView(app) {
         <p class="muted">Conectado como <strong>${esc(authStore.getUser())}</strong>.</p>
         <a class="btn btn-primary" href="#/manage">⚙️ Gerenciar divisão</a>
         <a class="btn" href="#/library">🎞️ Biblioteca de execuções</a>
+        <a class="btn" href="#/debug">🐞 Modo teste${debugStore.isActive() ? ' <span class="chip">ligado</span>' : ''}</a>
         <button type="button" class="btn" id="backup">💾 Baixar backup</button>
         <button type="button" class="btn" id="logout">Sair</button>
       </section>`;
+
     app.querySelector('#logout').addEventListener('click', async () => {
       await authService.logout();
       toast('Você saiu da área admin.');
       window.location.hash = '#/';
     });
+
     app.querySelector('#backup').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;

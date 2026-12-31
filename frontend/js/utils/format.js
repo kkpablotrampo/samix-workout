@@ -1,3 +1,5 @@
+import { now } from './clock.js';
+
 const DAY_LABEL = { dom: 'Dom', seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb' };
 export const WEEK_DAYS = Object.keys(DAY_LABEL);
 export const dayLabel = (d) => DAY_LABEL[d] ?? d;
@@ -15,7 +17,7 @@ export function formatDateTime(iso) {
 export function relativeDays(iso) {
   if (!iso) return 'Ainda não feito';
   const a = new Date(iso); a.setHours(0, 0, 0, 0);
-  const b = new Date(); b.setHours(0, 0, 0, 0);
+  const b = now(); b.setHours(0, 0, 0, 0);
   const diff = Math.round((b - a) / 86400000);
   if (diff === 0) return 'Feito hoje';
   if (diff === 1) return 'Feito ontem';
@@ -60,5 +62,5 @@ export function defaultReps(reps) {
 }
 
 export function todayKey() {
-  return WEEK_DAYS[new Date().getDay()];
+  return WEEK_DAYS[now().getDay()];
 }

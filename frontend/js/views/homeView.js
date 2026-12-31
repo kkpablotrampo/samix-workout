@@ -3,11 +3,13 @@ import { sessionService } from '../services/session.service.js';
 import { workoutCard } from '../components/workoutCard.js';
 import { loadingState, emptyState, errorState } from '../components/states.js';
 import { authStore } from '../state/authStore.js';
+import { debugStore } from '../state/debugStore.js';
 import { esc } from '../utils/dom.js';
 import { todayKey } from '../utils/format.js';
+import { now } from '../utils/clock.js';
 
 function greeting() {
-  const h = new Date().getHours();
+  const h = now().getHours();
   if (h < 12) return 'Bom dia, princesa!';
   if (h < 18) return 'Boa tarde, meu amor!';
   return 'Boa noite, vida!';
@@ -16,18 +18,93 @@ function greeting() {
 /** Já existe treino concluído HOJE (data local do celular)? */
 function trainedToday(lastSession) {
   if (!lastSession?.date) return false;
-  return new Date(lastSession.date).toDateString() === new Date().toDateString();
+  return new Date(lastSession.date).toDateString() === now().toDateString();
+}
+
+/* ------------------------------------------------------------------
+ * Treino sugerido pela SEMANA (segunda a domingo):
+ *  - mostra o treino do dia configurado mais recente (segunda = A, terça ainda A,
+ *    quarta = B ...) até ele ser feito ou chegar o dia do próximo;
+ *  - treino daquela vaga já feito na semana → mostra o próximo da semana;
+ *  - toda segunda o ciclo recomeça.
+ * ------------------------------------------------------------------ */
+const DAY_NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+
+/** Formatos possíveis do campo "days", na ordem do JS (0 = domingo). */
+const DAY_KEY_SETS = [
+  ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'],
+  ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'],
+  ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'],
+  ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'],
+  ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+  ['0', '1', '2', '3', '4', '5', '6'],
+  ['7', '1', '2', '3', '4', '5', '6'],
+];
+
+/** Índice da semana começando na segunda (0 = segunda ... 6 = domingo). */
+const mondayIndex = (date) => (date.getDay() + 6) % 7;
+
+function startOfThisWeek() {
+  const d = now();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - mondayIndex(d));
+  return d;
+}
+
+/** Descobre o formato usado em "days" a partir do todayKey() e devolve key → índice (seg = 0). */
+function buildDayIndex(todayKeyValue) {
+  const jsToday = now().getDay();
+  const keys = DAY_KEY_SETS.find((set) => set[jsToday] === String(todayKeyValue).toLowerCase());
+  if (!keys) return null;
+  return (key) => {
+    const js = keys.indexOf(String(key).toLowerCase());
+    return js === -1 ? -1 : (js + 6) % 7;
+  };
+}
+
+const sameWorkout = (w, s) => (s.workoutId ? w.id === s.workoutId : w.name === s.workoutName);
+
+function weeklySuggestion(workouts, sessions, todayKeyValue) {
+  const dayIndex = buildDayIndex(todayKeyValue);
+  if (!dayIndex) return null;
+
+  // Vagas da semana: { workout, idx } ordenadas de segunda a domingo
+  const slots = workouts
+    .flatMap((w) => (w.days ?? []).map((d) => ({ workout: w, idx: dayIndex(d) })))
+    .filter((s) => s.idx >= 0)
+    .sort((a, b) => a.idx - b.idx);
+  if (!slots.length) return null;
+
+  const todayIdx = mondayIndex(now());
+  const weekStart = startOfThisWeek();
+  const weekSessions = sessions.filter((s) => s.date && new Date(s.date) >= weekStart);
+
+  // Vaga atual = último dia configurado até hoje
+  const current = [...slots].reverse().find((s) => s.idx <= todayIdx);
+  if (current) {
+    const doneInSlot = weekSessions.some(
+      (s) => sameWorkout(current.workout, s) && mondayIndex(new Date(s.date)) >= current.idx,
+    );
+    if (!doneInSlot) {
+      return {
+        workout: current.workout,
+        label: current.idx === todayIdx ? 'Treino de hoje' : `Treino de ${DAY_NAMES[current.idx]} (ainda dá tempo!)`,
+      };
+    }
+  }
+
+  // Vaga atual já feita (ou nenhuma chegou ainda): próximo da semana, ou o primeiro da semana que vem
+  const upcoming = slots.find((s) => s.idx > todayIdx) ?? slots[0];
+  return { workout: upcoming.workout, label: `Próximo treino: ${DAY_NAMES[upcoming.idx]}` };
 }
 
 /**
- * Treino sugerido = o PRÓXIMO da divisão depois do último treino concluído
- * (A → B → C → ... → A), nunca repetindo o anterior.
- * Sem nenhum treino no histórico ainda: o configurado para hoje ou o primeiro da divisão.
+ * Plano B, só se nenhum treino tiver dia configurado: o PRÓXIMO da divisão
+ * depois do último treino concluído (A → B → C → ... → A).
  */
 function nextInSequence(workouts, lastSession, fallback) {
   if (!lastSession) return fallback;
-  const i = workouts.findIndex((w) =>
-    lastSession.workoutId ? w.id === lastSession.workoutId : w.name === lastSession.workoutName);
+  const i = workouts.findIndex((w) => sameWorkout(w, lastSession));
   if (i === -1) return fallback; // treino do histórico foi excluído da divisão
   return workouts[(i + 1) % workouts.length];
 }
@@ -71,7 +148,7 @@ export async function homeView(app) {
       workoutService.list(),
       workoutService.next(),
       sessionService.stats(),
-      sessionService.list(1),
+      sessionService.list(30),
     ]);
 
     if (!workouts.length) {
@@ -83,9 +160,13 @@ export async function homeView(app) {
 
     const today = todayKey();
     const todays = workouts.find((w) => w.days?.includes(today));
-    const suggested = nextInSequence(workouts, recent[0], todays ?? next ?? workouts[0]);
-    const isTodays = Boolean(suggested?.days?.includes(today));
-    const doneToday = trainedToday(recent[0]);
+    const weekly = weeklySuggestion(workouts, recent, today);
+    const suggested = weekly?.workout ?? nextInSequence(workouts, recent[0], todays ?? next ?? workouts[0]);
+    const label = weekly?.label ?? (suggested?.days?.includes(today) ? 'Treino de hoje' : 'Próximo da sequência');
+
+    // modo teste: o admin pode forçar o card ("normal" ou "descanso")
+    const forced = debugStore.cardMode();
+    const doneToday = forced === 'rest' ? true : forced === 'normal' ? false : trainedToday(recent[0]);
 
     app.innerHTML = `
       <section class="view-header">
@@ -96,12 +177,12 @@ export async function homeView(app) {
       ${suggested ? (doneToday ? `
       <section class="card hero stack done-today">
         ${floatingEmojis()}
-        <p class="muted">${isTodays ? 'Treino de hoje' : 'Próximo da sequência'}</p>
-        <h2 style="font-size:1.6rem">Agora é comer e dormir, minha princesa!</h2>
+        <p class="muted">${esc(label)}</p>
+        <h2 style="font-size:1.6rem">Agora é comer e dormir, princesa</h2>
         <span class="btn btn-rest" aria-disabled="true">Aproveite seu descanso!</span>
       </section>` : `
       <section class="card hero stack">
-        <p class="muted">${isTodays ? 'Treino de hoje' : 'Próximo da sequência'}</p>
+        <p class="muted">${esc(label)}</p>
         <h2 style="font-size:1.6rem">${esc(suggested.name)}</h2>
         <p>${esc(suggested.focus)}</p>
         <a class="btn" href="#/workout/${esc(suggested.id)}">Começar treino →</a>
